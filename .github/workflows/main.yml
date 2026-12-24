@@ -32,17 +32,19 @@ jobs:
           sudo apt-get install -y ninja-build libx11-dev libfontconfig1-dev
 
       - name: Bootstrap vcpkg
+        shell: bash
         run: |
           git clone https://github.com/microsoft/vcpkg.git
           ./vcpkg/bootstrap-vcpkg.sh
 
-      - name: Install ICU (vcpkg)
-        run: ./vcpkg/vcpkg install icu:x64-linux
-        if: runner.os == 'Linux'
-
-      - name: Install ICU (vcpkg)
-        run: ./vcpkg/vcpkg.exe install icu:x64-windows
-        if: runner.os == 'Windows'
+      - name: Install ICU
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" == "Windows" ]; then
+            ./vcpkg/vcpkg.exe install icu:x64-windows
+          else
+            ./vcpkg/vcpkg install icu:x64-linux
+          fi
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
