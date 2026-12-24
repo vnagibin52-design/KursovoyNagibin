@@ -9,27 +9,11 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        include:
-          - os: ubuntu-latest
-            triplet: x64-linux
-          - os: windows-latest
-            triplet: x64-windows
-
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install system deps (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libx11-dev libfontconfig1-dev
 
       - name: Bootstrap vcpkg
         shell: bash
@@ -39,29 +23,25 @@ jobs:
 
       - name: Install ICU
         shell: bash
-        run: |
-          if [ "$RUNNER_OS" == "Windows" ]; then
-            ./vcpkg/vcpkg.exe install icu:x64-windows
-          else
-            ./vcpkg/vcpkg install icu:x64-linux
-          fi
+        run: ./vcpkg/vcpkg.exe install icu:x64-windows
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build --config Release
 
-      - name: Upload artifact (Linux)
-        if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-linux
-          path: build/
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item build/Release/game.exe dist/
+          Copy-Item vcpkg/installed/x64-windows/bin/icuuc79.dll dist/
+          Copy-Item vcpkg/installed/x64-windows/bin/icudt79.dll dist/
+          Copy-Item art*.txt dist/
 
-      - name: Upload artifact (Windows)
-        if: runner.os == 'Windows'
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: game-windows
-          path: build\
+          path: dist/
