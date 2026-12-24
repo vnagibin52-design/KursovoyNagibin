@@ -13,6 +13,7 @@
 #include <thread>
 #include <chrono>
 
+// уменьшить 
 namespace fs = std::filesystem;
 
 enum class State {  // состояния для игры
@@ -79,7 +80,7 @@ bool runGame(){
             return false;
         }
 
-        setSmallFont(5);
+        // setSmallFont(5);
         SetConsoleOutputCP(currentCp);
         redraw();
 
@@ -88,7 +89,7 @@ bool runGame(){
         while (state != State::Exit) {
             switch (state) {
             case State::Question:
-                if (GetAsyncKeyState(VK_OEM_PLUS) & 0x8000) {   // + сдвиг вправо
+                if (GetAsyncKeyState(VK_OEM_PLUS) & 0x8000) {   // + сдвиг вправо посмотреть откуда GetAsyncKeyState
                     if (currentShift < maxShift) {
                         currentShift++;
                         redraw();
