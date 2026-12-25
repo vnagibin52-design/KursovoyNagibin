@@ -15,6 +15,4 @@ private:
 
 void printUnicode(const std::wstring& text);
 
-void setSmallFont(int size);
 void flushInput();
-std::string getExeDir();

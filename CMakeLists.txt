@@ -14,6 +14,8 @@ add_executable(game
     art.cpp
     game.cpp
     config.cpp
+    load.cpp
+    draw.cpp
 )
 
 if(MSVC)

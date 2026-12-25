@@ -2,18 +2,11 @@
 #include "config.h"
 #include "console_utils.h"
 #include "art.h"
+#include "load.h"
+#include "draw.h"
 
-#include <unicode/unistr.h>
-#include <iostream>
-#include <string>
-#include <random>
-#include <vector>
-#include <windows.h>
 #include <filesystem>
 #include <thread>
-#include <chrono>
-
-namespace fs = std::filesystem;
 
 enum class State {  // состояния для игры
     Question,       // здесь будут работать только стрелки, сдвиг и escape
@@ -21,57 +14,9 @@ enum class State {  // состояния для игры
     Exit            // условие для выхода из цикла и игры
 };
 
-// Берём случайный арт из списка файлов
-static std::string pickRandomArt(const std::vector<std::string>& artFiles,
-                                 std::mt19937& rng) {
-    std::uniform_int_distribution<size_t> dist(0, artFiles.size() - 1);
-    return artFiles[dist(rng)];
-}
+namespace fs = std::filesystem;
 
 bool runGame(){
-    
-
-        std::string exeDir = getExeDir();
-        std::vector<std::string> artFiles = {
-            exeDir + "\\art3.txt", 
-            exeDir + "\\art5.txt",    
-            exeDir + "\\art6.txt",    
-            exeDir + "\\art7.txt",    
-        };
-
-        // здесь я генерирую случайное число и вызываю функцию pickRandomArt
-        std::mt19937 rng(std::random_device{}());
-        std::string chosenFile = pickRandomArt(artFiles, rng);
-        std::string art = readFile(chosenFile);
-
-        size_t current = StartModeIndex;            // стартовая кодировка с которой начну игру
-        int currentCp = modes[current].codePage;    // устанавливаю кодировку
-        int currentShift = 0;                       // текущий сдвиг, в начале 0
-
-        // функция для вывода текста в нужной кодировке
-        auto printUI = [&](const icu::UnicodeString& u) {
-            std::cout << encode(u, modes[current].icuName) << "\n";
-        };
-        // функция для вывода рисунка с нужным сдвигом
-        auto printArt = [&]() {
-            std::cout << applyReverseShift(art, currentShift) << "\n";
-        };
-
-        // функция будет рисовать интерфейс и картинку
-        auto redraw = [&]() {
-            system("cls");
-            printArt();
-            std::cout << "\n";
-            printUI(icu::UnicodeString::fromUTF8("Подбери правильную кодировку!"));
-            printUI(icu::UnicodeString::fromUTF8("< / >  сменить кодировку"));
-            printUI(icu::UnicodeString::fromUTF8("+ / - — сдвиг символов (шифр Цезаря)"));
-            printUI(icu::UnicodeString::fromUTF8("^  показать подсказку (текущая CP)"));
-            printUI(icu::UnicodeString::fromUTF8("v  проверить ответ"));
-            printUI(icu::UnicodeString::fromUTF8(
-        "Кодировка: " + std::string(modes[current].label) +
-        " | Сдвиг: " + (currentShift >= 0 ? "+" : "") + std::to_string(currentShift)));
-        };
-
         if (art.empty()) {
             SetConsoleOutputCP(currentCp);
             printUI(icu::UnicodeString::fromUTF8(
@@ -79,7 +24,6 @@ bool runGame(){
             return false;
         }
 
-        setSmallFont(5);
         SetConsoleOutputCP(currentCp);
         redraw();
 

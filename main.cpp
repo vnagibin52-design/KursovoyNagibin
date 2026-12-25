@@ -1,5 +1,3 @@
-#include <windows.h>
-#include <iostream>
 #include "console_utils.h"
 #include "game.h"
 
