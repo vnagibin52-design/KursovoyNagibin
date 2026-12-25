@@ -8,6 +8,9 @@
 #include <filesystem>
 #include <thread>
 
+
+namespace fs = std::filesystem;
+
 enum class State {  // состояния для игры
     Question,       // здесь будут работать только стрелки, сдвиг и escape
     Correct,        // здесь будет работать только enter и escape
@@ -32,7 +35,7 @@ bool runGame(){
         while (state != State::Exit) {
             switch (state) {
             case State::Question:
-                if (GetAsyncKeyState(VK_OEM_PLUS) & 0x8000) {   // + сдвиг вправо
+                if (GetAsyncKeyState(VK_OEM_PLUS) & 0x8000) {   // + сдвиг вправо посмотреть откуда GetAsyncKeyState
                     if (currentShift < maxShift) {
                         currentShift++;
                         redraw();
